@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cognify Hard Mode v3 — Engro GTE</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0e0f14;--card:#14181f;--border:#1e2535;
+  --y:#f5c542;--b:#4fc3f7;--g:#56d98a;
+  --r:#ff5c7a;--p:#b794f4;--o:#ffa040;
+  --tx:#eef2ff;--mu:#6b7fa3;
+}
+body{background:var(--bg);color:var(--tx);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* HUB */
+#hub{background:radial-gradient(ellipse at 25% 25%,#161f38,transparent 55%),radial-gradient(ellipse at 75% 75%,#150f28,transparent 50%),var(--bg);align-items:center;justify-content:center;padding:40px 16px 60px;}
+.hub-wrap{max-width:740px;width:100%;text-align:center;}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.3);border-radius:50px;padding:7px 18px;margin-bottom:22px;}
+.badge-dot{width:9px;height:9px;border-radius:50%;background:var(--y);box-shadow:0 0 8px var(--y);}
+.badge-txt{font-size:11px;letter-spacing:3px;color:var(--y);text-transform:uppercase;font-weight:700;}
+h1{font-family:'Syne',sans-serif;font-size:clamp(34px,7vw,62px);font-weight:800;line-height:1.0;margin-bottom:10px;}
+.hub-sub{font-size:14px;color:var(--mu);margin-bottom:36px;}
+.hub-sub b{color:var(--y);}
+.games-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:32px;text-align:left;}
+@media(max-width:540px){.games-grid{grid-template-columns:repeat(2,1fr);}}
+.gc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;cursor:pointer;transition:all .2s;position:relative;}
+.gc:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.12);}
+.gc-icon{font-size:26px;margin-bottom:7px;display:block;}
+.gc-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin-bottom:2px;}
+.gc-rounds{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;opacity:.8;}
+.gc-st{position:absolute;top:10px;right:10px;font-size:13px;}
+.btn-go{background:linear-gradient(135deg,var(--y),#d4a000);color:#000;border:none;border-radius:50px;padding:15px 46px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;box-shadow:0 6px 28px rgba(245,197,66,.25);}
+.btn-go:hover{transform:translateY(-2px);}
+
+/* HEADER */
+.ghdr{background:rgba(0,0,0,.45);backdrop-filter:blur(10px);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;}
+.ghdr-l{display:flex;align-items:center;gap:8px;}
+.ghdr-icon{font-size:18px;}
+.ghdr-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;}
+.ghdr-rnd{font-size:12px;color:var(--mu);}
+.ghdr-timer{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:2px;min-width:55px;text-align:right;}
+.gbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 16px;max-width:700px;margin:0 auto;width:100%;}
+
+.btn-nx{background:linear-gradient(135deg,var(--b),#0288d1);color:#fff;border:none;border-radius:12px;padding:12px 30px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:18px;transition:all .15s;}
+.btn-nx:hover{transform:translateY(-1px);}
+.fb{display:inline-flex;align-items:center;gap:6px;border-radius:50px;padding:7px 18px;font-size:13px;font-weight:700;margin-top:12px;}
+.fb.ok{background:rgba(86,217,138,.15);color:var(--g);border:1px solid rgba(86,217,138,.3);}
+.fb.bad{background:rgba(255,92,122,.15);color:var(--r);border:1px solid rgba(255,92,122,.3);}
+
+/* ── GRID LOCK ── */
+.gl-grid{display:grid;gap:3px;margin:14px 0;}
+.gl-cell{width:50px;height:50px;border-radius:7px;border:2px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:10px;}
+.gl-cell.gap{background:rgba(79,195,247,.08);border:2px dashed #4fc3f7;}
+.gl-tray{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;}
+.gl-piece{min-width:68px;min-height:68px;padding:8px;border-radius:10px;border:2px solid var(--border);background:var(--card);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-size:17px;white-space:pre;line-height:1.5;}
+.gl-piece:hover{border-color:var(--b);background:rgba(79,195,247,.1);}
+.gl-piece.sel{border-color:var(--b);background:rgba(79,195,247,.18);}
+
+/* ── PROOF IT ── */
+.pi-para{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 24px;font-size:15px;line-height:2.0;max-width:640px;width:100%;margin-bottom:14px;text-align:left;}
+.wd{cursor:pointer;padding:1px 3px;border-radius:4px;transition:all .15s;}
+.wd:hover{background:rgba(255,92,122,.15);}
+.wd.flag{background:rgba(255,92,122,.22);color:var(--r);text-decoration:underline;}
+.wd.hit{background:rgba(86,217,138,.22);color:var(--g);}
+.wd.miss{background:rgba(255,92,122,.1);color:var(--r);text-decoration:line-through;}
+.pi-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:4px;}
+.pi-cnt{font-size:12px;color:var(--mu);}
+.btn-chk{background:linear-gradient(135deg,var(--g),#2e7d32);color:#fff;border:none;border-radius:12px;padding:11px 26px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .15s;}
+
+/* ── NUMBUBBLES ── */
+.nb-tgt-box{background:rgba(245,197,66,.08);border:2px solid rgba(245,197,66,.35);border-radius:14px;padding:10px 32px;margin-bottom:14px;text-align:center;}
+.nb-tgt-lbl{font-size:10px;letter-spacing:3px;color:var(--y);text-transform:uppercase;font-weight:700;margin-bottom:2px;}
+.nb-tgt-num{font-family:'Syne',sans-serif;font-size:68px;font-weight:800;color:var(--y);line-height:1.1;}
+.nb-area{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:560px;}
+.nb-bub{width:92px;height:92px;border-radius:50%;border:3px solid;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;text-align:center;padding:6px;transition:all .15s;}
+.nb-bub:hover{transform:scale(1.08);}
+.nb-bub.hit{opacity:.22;pointer-events:none;transform:scale(.8);}
+.nb-bub.glow{box-shadow:0 0 18px currentColor;}
+
+/* ── SHORT CUTS ── */
+#sc-screen .gbody{max-width:920px;padding:14px 12px;}
+.sc-wrap{width:100%;display:flex;gap:10px;align-items:flex-start;}
+.sc-area{flex:1;background:#bfcfb8;border-radius:12px;position:relative;overflow:hidden;}
+.sc-svg{width:100%;display:block;}
+.sc-nl{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+.sc-node{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:all;cursor:pointer;z-index:10;transition:transform .12s,box-shadow .12s;}
+.sc-node:hover{transform:translate(-50%,-50%) scale(1.13);}
+.sc-node.blue{background:radial-gradient(circle at 35% 35%,#6ec6ff,#1565c0);border:3px solid #fff;width:36px;height:36px;box-shadow:0 0 14px rgba(21,101,192,.8);cursor:default;}
+.sc-node.blue::after{content:'';width:10px;height:10px;background:rgba(255,255,255,.75);border-radius:50%;display:block;}
+.sc-node.red{background:radial-gradient(circle at 35% 35%,#ff8a80,#b71c1c);border:3px solid #fff;width:40px;height:40px;box-shadow:0 0 12px rgba(183,28,28,.7);cursor:default;}
+.sc-node.dark{background:#333;border:3px solid #111;width:40px;height:40px;}
+.sc-node.star{background:transparent;border:none;width:44px;height:44px;font-size:30px;cursor:default;pointer-events:none;}
+.sc-node.lit{box-shadow:0 0 18px rgba(21,101,192,.9)!important;}
+.sc-side{width:108px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 7px;display:flex;flex-direction:column;align-items:center;gap:9px;flex-shrink:0;}
+.sc-rtg{text-align:center;}
+.sc-rtg-stars{font-size:12px;}
+.sc-rtg-lbl{font-size:9px;font-weight:800;color:var(--mu);letter-spacing:1px;text-transform:uppercase;}
+.sc-rtg-val{font-size:17px;font-weight:900;}
+.sc-div{width:70%;height:1px;background:var(--border);}
+.sc-dlbl{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--mu);}
+.sc-dnum{font-size:26px;font-weight:900;color:var(--b);}
+.sc-btns{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap;}
+.sc-btn{background:var(--card);border:1px solid var(--border);color:var(--mu);padding:5px 11px;border-radius:6px;cursor:pointer;font-family:'Nunito';font-weight:700;font-size:11px;}
+.sc-btn:hover{background:var(--border);color:#fff;}
+.sc-res{text-align:center;font-size:14px;font-weight:800;margin-top:7px;min-height:22px;}
+
+/* ── RESEMBLE ── */
+.re-split{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;justify-content:center;}
+.re-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:8px;opacity:.7;text-align:center;}
+.pat-grid{display:grid;gap:3px;}
+.pc{border-radius:5px;border:2px solid var(--border);}
+.pc.on{background:var(--p);border-color:#9f7aea;}
+.pc.off{background:var(--card);}
+.ch-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+.ch-wrap{border:2px solid var(--border);border-radius:11px;padding:7px;cursor:pointer;transition:all .15s;background:var(--card);}
+.ch-wrap:hover{border-color:var(--p);}
+.ch-wrap.sel{border-color:var(--p);background:rgba(183,148,244,.1);}
+
+/* ── TALLY UP ── */
+#tu-screen{background:#3a1e6a;}
+#tu-screen .ghdr{background:rgba(35,10,70,.85);}
+.tu-arena{width:100%;height:calc(100vh - 185px);display:grid;grid-template-columns:1fr 1fr;flex:1;}
+.tu-half{position:relative;overflow:hidden;}
+.tu-half.L{border-right:2px solid rgba(180,140,255,.25);}
+.tu-tok-w{position:absolute;display:flex;align-items:center;justify-content:center;}
+.tu-tok{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:21px;position:relative;user-select:none;}
+.tu-tok.pentagon{clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%);}
+.tu-tok.oval{border-radius:50px;}
+.tu-tok.circle{border-radius:50%;}
+.tu-tok.wt{background:#e8eaf2;color:#cc2222;}
+.tu-tok.rt{background:#dd3333;color:#fff;}
+.tu-tok.x2t{outline:3px dashed rgba(255,255,255,.75);outline-offset:4px;}
+.tu-x2b{position:absolute;bottom:-9px;right:-9px;background:#7b1fa2;color:#fff;border-radius:50%;width:23px;height:23px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:5;}
+.tu-x2info{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#6a1b9a;color:#fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;}
+.tu-ans-bar{position:fixed;bottom:0;left:0;right:0;height:64px;display:grid;grid-template-columns:1fr 86px 1fr;z-index:300;}
+.tu-btn{background:#5e35b1;border:none;color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.tu-btn:hover{background:#7e57c2;}
+.tu-btn.mid{background:#6b40c0;border-left:2px solid #9575cd;border-right:2px solid #9575cd;font-size:25px;}
+.tu-btm{position:fixed;bottom:64px;left:0;right:0;background:rgba(28,8,56,.92);border-top:1px solid rgba(180,140,255,.25);height:34px;display:flex;align-items:center;justify-content:center;gap:20px;font-size:12px;font-weight:700;z-index:299;}
+.tu-fb{position:fixed;bottom:100px;left:0;right:0;text-align:center;font-size:13px;font-weight:800;padding:4px;z-index:298;pointer-events:none;}
+
+/* SCORE */
+#score-screen{align-items:center;justify-content:center;padding:40px 16px;background:var(--bg);}
+.sc-inner{max-width:680px;width:100%;text-align:center;}
+.sc-title{font-family:'Syne',sans-serif;font-size:clamp(30px,6vw,52px);font-weight:800;margin-bottom:8px;}
+.sc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+@media(max-width:420px){.sc-cards{grid-template-columns:repeat(2,1fr);}}
+.sc-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 8px;text-align:center;}
+.sc-card-num{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:3px;}
+.sc-card-ico{font-size:18px;margin-bottom:3px;}
+.sc-card-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--mu);}
+.tips{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;text-align:left;}
+.tips-h{font-size:10px;letter-spacing:3px;color:var(--y);text-transform:uppercase;font-weight:700;margin-bottom:10px;}
+.tip{display:flex;gap:8px;margin-bottom:8px;font-size:12px;color:var(--mu);line-height:1.55;}
+</style>
+</head>
+<body>
+
+<!-- HUB -->
+<div id="hub" class="screen active">
+  <div class="hub-wrap">
+    <div class="badge"><div class="badge-dot"></div><div class="badge-txt">Cognify Hard Mode v3</div></div>
+    <h1>Engro GTE<br>Ultimate Prep</h1>
+    <p class="hub-sub">All 6 games · Real mechanics · <b>Harder paragraphs &amp; correct Short Cuts</b></p>
+    <div class="games-grid">
+      <div class="gc" onclick="launch('gl')"><span class="gc-st" id="st-gl">&#9675;</span><span class="gc-icon">&#128311;</span><div class="gc-name" style="color:#4fc3f7">Grid Lock</div><div class="gc-rounds" style="color:#4fc3f7">9 rounds</div></div>
+      <div class="gc" onclick="launch('pi')"><span class="gc-st" id="st-pi">&#9675;</span><span class="gc-icon">&#128221;</span><div class="gc-name" style="color:#56d98a">Proof It</div><div class="gc-rounds" style="color:#56d98a">5 paragraphs</div></div>
+      <div class="gc" onclick="launch('nb')"><span class="gc-st" id="st-nb">&#9675;</span><span class="gc-icon">&#128290;</span><div class="gc-name" style="color:#f5c542">Numbubbles</div><div class="gc-rounds" style="color:#f5c542">10 rounds</div></div>
+      <div class="gc" onclick="launch('sc')"><span class="gc-st" id="st-sc">&#9675;</span><span class="gc-icon">&#127919;</span><div class="gc-name" style="color:#ff5c7a">Short Cuts</div><div class="gc-rounds" style="color:#ff5c7a">7 rounds</div></div>
+      <div class="gc" onclick="launch('re')"><span class="gc-st" id="st-re">&#9675;</span><span class="gc-icon">&#128302;</span><div class="gc-name" style="color:#b794f4">Resemble</div><div class="gc-rounds" style="color:#b794f4">9 rounds</div></div>
+      <div class="gc" onclick="launch('tu')"><span class="gc-st" id="st-tu">&#9675;</span><span class="gc-icon">&#9878;</span><div class="gc-name" style="color:#ffa040">Tally Up</div><div class="gc-rounds" style="color:#ffa040">35 rounds</div></div>
+    </div>
+    <button class="btn-go" onclick="launch('gl')">Start Hard Mode &#8594;</button>
+    <p style="margin-top:12px;font-size:11px;color:#3a2a5a;">&#127919; Sunday March 15 deadline — you've got this Muhammad!</p>
+  </div>
+</div>
+
+<!-- GRID LOCK -->
+<div id="gl-screen" class="screen">
+  <div class="ghdr">
+    <div class="ghdr-l"><span class="ghdr-icon">&#128311;</span><span class="ghdr-name" style="color:#4fc3f7">Grid Lock</span></div>
+    <span class="ghdr-rnd" id="gl-rnd">Round 1/9</span>
+    <span class="ghdr-timer" id="gl-tmr" style="color:#4fc3f7">00:25</span>
+  </div>
+  <div class="gbody">
+    <p style="font-size:12px;color:var(--mu);margin-bottom:10px;">Which piece fills the blue gap?</p>
+    <div class="gl-grid" id="gl-grid" style="grid-template-columns:repeat(5,50px)"></div>
+    <div class="gl-tray" id="gl-tray"></div>
+    <div id="gl-fb"></div>
+    <button class="btn-nx" id="gl-nx" onclick="glNext()" style="display:none">Next &#8594;</button>
+  </div>
+</div>
+
+<!-- PROOF IT -->
+<div id="pi-screen" class="screen">
+  <div class="ghdr">
+    <div class="ghdr-l"><span class="ghdr-icon">&#128221;</span><span class="ghdr-name" style="color:#56d98a">Proof It</span></div>
+    <span class="ghdr-rnd" id="pi-rnd">Round 1/5</span>
+    <span class="ghdr-timer" id="pi-tmr" style="color:#56d98a">01:10</span>
+  </div>
+  <div class="gbody">
+    <p style="font-size:12px;color:var(--mu);margin-bottom:10px;text-align:center;">Click every <strong style="color:var(--r)">misspelled or wrong</strong> word in the paragraph.</p>
+    <div class="pi-para" id="pi-para"></div>
+    <div class="pi-row">
+      <button class="btn-chk" onclick="piSubmit()">Submit &#10003;</button>
+      <span class="pi-cnt" id="pi-cnt">0 flagged</span>
+    </div>
+    <div id="pi-fb"></div>
+    <button class="btn-nx" id="pi-nx" onclick="piNext()" style="display:none">Next &#8594;</button>
+  </div>
+</div>
+
+<!-- NUMBUBBLES -->
+<div id="nb-screen" class="screen">
+  <div class="ghdr">
+    <div class="ghdr-l"><span class="ghdr-icon">&#128290;</span><span class="ghdr-name" style="color:#f5c542">Numbubbles</span></div>
+    <span class="ghdr-rnd" id="nb-rnd">Round 1/10</span>
+    <span class="ghdr-timer" id="nb-tmr" style="color:#f5c542">00:18</span>
+  </div>
+  <div class="gbody">
+    <div class="nb-tgt-box"><div class="nb-tgt-lbl">Target</div><div class="nb-tgt-num" id="nb-tgt">48</div></div>
+    <p style="font-size:12px;color:var(--mu);margin-bottom:10px;">Pop ALL bubbles that equal the target</p>
+    <div class="nb-area" id="nb-area"></div>
+    <div id="nb-fb"></div>
+    <button class="btn-nx" id="nb-nx" onclick="nbNext()" style="display:none">Next &#8594;</button>
+  </div>
+</div>
+
+<!-- SHORT CUTS -->
+<div id="sc-screen" class="screen">
+  <div class="ghdr">
+    <div class="ghdr-l"><span class="ghdr-icon">&#127919;</span><span class="ghdr-name" style="color:#ff5c7a">Short Cuts</span></div>
+    <span class="ghdr-rnd" id="sc-rnd">Round 1/7</span>
+    <span class="ghdr-timer" id="sc-tmr" style="color:#ff5c7a">01:30</span>
+  </div>
+  <div class="gbody">
+    <p style="font-size:12px;color:var(--mu);margin-bottom:8px;text-align:center;">
+      Move &#128309; <b style="color:#4fc3f7">blue marble</b> to &#11088; star.<br>
+      <b style="color:#ff5c7a">Red marbles block nodes</b> — you cannot land on them. Find another route!
+    </p>
+    <div class="sc-wrap">
+      <div class="sc-area" id="sc-area">
+        <svg id="sc-svg" class="sc-svg"></svg>
+        <div id="sc-nl" class="sc-nl"></div>
+      </div>
+      <div class="sc-side">
+        <div class="sc-rtg"><div class="sc-rtg-stars">&#11088;</div><div class="sc-rtg-lbl">OK</div><div class="sc-rtg-val" id="sc-ok">--</div></div>
+        <div class="sc-div"></div>
+        <div class="sc-rtg"><div class="sc-rtg-stars">&#11088;&#11088;</div><div class="sc-rtg-lbl">GOOD</div><div class="sc-rtg-val" id="sc-good">--</div></div>
+        <div class="sc-div"></div>
+        <div class="sc-rtg"><div class="sc-rtg-stars">&#11088;&#11088;&#11088;</div><div class="sc-rtg-lbl">GREAT</div><div class="sc-rtg-val" id="sc-great">--</div></div>
+        <div class="sc-div"></div>
+        <div class="sc-dlbl">DISTANCE</div>
+        <div class="sc-dnum" id="sc-dist">0</div>
+      </div>
+    </div>
+    <div class="sc-btns">
+      <button class="sc-btn" onclick="scUndo()">UNDO</button>
+      <button class="sc-btn" onclick="scReset()">RESET</button>
+      <button class="sc-btn" onclick="scSkip()">SKIP</button>
+    </div>
+    <div class="sc-res" id="sc-res"></div>
+    <button class="btn-nx" id="sc-nx" onclick="scNext()" style="display:none">Next &#8594;</button>
+  </div>
+</div>
+
+<!-- RESEMBLE -->
+<div id="re-screen" class="screen">
+  <div class="ghdr">
+    <div class="ghdr-l"><span class="ghdr-icon">&#128302;</span><span class="ghdr-name" style="color:#b794f4">Resemble</span></div>
+    <span class="ghdr-rnd" id="re-rnd">Round 1/9</span>
+    <span class="ghdr-timer" id="re-tmr" style="color:#b794f4">00:28</span>
+  </div>
+  <div class="gbody">
+    <div class="re-split">
+      <div><div class="re-lbl" style="color:var(--p)">Objective</div><div class="pat-grid" id="re-tgt" style="grid-template-columns:repeat(4,30px);gap:3px;"></div></div>
+    </div>
+    <div class="ch-row" id="re-choices"></div>
+    <div id="re-fb"></div>
+    <button class="btn-nx" id="re-nx" onclick="reNext()" style="display:none">Next &#8594;</button>
+  </div>
+</div>
+
+<!-- TALLY UP -->
+<div id="tu-screen" class="screen">
+  <div class="ghdr">
+    <div class="ghdr-l"><span class="ghdr-icon">&#9878;</span><span class="ghdr-name" style="color:#ffa040">Tally Up</span></div>
+    <span class="ghdr-rnd" id="tu-rnd">Round 1/35</span>
+    <span class="ghdr-timer" id="tu-tmr" style="color:#ffa040">0:04</span>
+  </div>
+  <div class="tu-arena">
+    <div class="tu-half L" id="tu-L"></div>
+    <div class="tu-half" id="tu-R"></div>
+  </div>
+  <div class="tu-fb" id="tu-fb"></div>
+  <div class="tu-btm">
+    <span style="color:#9a7aaa">&#9646; ROUND <strong style="color:#fff" id="tu-rnum">1</strong>/35</span>
+    <span style="color:#f5c542">&#11088; <strong id="tu-stars">0</strong></span>
+  </div>
+  <div class="tu-ans-bar">
+    <button class="tu-btn" onclick="tuAns('left')">&#8592; Left Higher</button>
+    <button class="tu-btn mid" onclick="tuAns('equal')">=</button>
+    <button class="tu-btn" onclick="tuAns('right')">Right Higher &#8594;</button>
+  </div>
+</div>
+
+<!-- SCORE -->
+<div id="score-screen" class="screen">
+  <div class="sc-inner">
+    <div class="sc-title">&#127881; Complete!</div>
+    <p style="color:var(--mu);margin-bottom:24px;font-size:13px;">Hard Mode Performance</p>
+    <div class="sc-cards" id="sc-cards"></div>
+    <div class="tips">
+      <div class="tips-h">Real Test Insights</div>
+      <div class="tip"><span>&#127919;</span><span><strong>Short Cuts:</strong> Red marbles permanently block their node. You CANNOT land on them — always route around. There is always at least one clear path to the star.</span></div>
+      <div class="tip"><span>&#9878;</span><span><strong>Tally Up:</strong> Pentagon=1, Oval=2, Circle=4. Dashed border with x2 badge = doubled value. Only 4 seconds per round — estimate fast, don't count slowly.</span></div>
+      <div class="tip"><span>&#128221;</span><span><strong>Proof It:</strong> Real test gives full paragraphs. Scan once for meaning, then re-read flagging errors. Common traps: double letters, ie/ei swaps, its/it's, affect/effect.</span></div>
+      <div class="tip"><span>&#128290;</span><span><strong>Numbubbles:</strong> Pop ALL bubbles equalling the target — missing even one means the round fails. Do the mental math quickly before tapping.</span></div>
+    </div>
+    <button class="btn-go" onclick="restart()">Try Again &#8635;</button>
+  </div>
+</div>
+
+<script>
+var S={gl:0,pi:0,nb:0,sc:0,re:0,tu:0};
+var MAX={gl:9,pi:5,nb:10,sc:7,re:9,tu:35};
+var TID=null;
+
+function show(id){var all=document.querySelectorAll('.screen');for(var i=0;i<all.length;i++)all[i].classList.remove('active');document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function timer(elId,secs,onEnd,w,d){if(w===undefined)w=10;if(d===undefined)d=5;clearInterval(TID);var t=secs;var el=document.getElementById(elId);function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}el.textContent=fmt(t);TID=setInterval(function(){t--;el.textContent=fmt(t);el.style.opacity=(t<=d&&t%2===0)?'0.4':'1';if(t<=0){clearInterval(TID);onEnd();}},1000);}
+function stopTimer(){clearInterval(TID);}
+function pickN(arr,n){return arr.slice().sort(function(){return Math.random()-.5;}).slice(0,n);}
+function markDone(k){var e=document.getElementById('st-'+k);if(e){e.textContent='\u2713';e.style.color='#56d98a';}}
+function launch(g){stopTimer();if(g==='gl')glInit();else if(g==='pi')piInit();else if(g==='nb')nbInit();else if(g==='sc')scInit();else if(g==='re')reInit();else if(g==='tu')tuInit();}
+
+/* ================================================================
+   GRID LOCK
+================================================================ */
+var GL=[
+  {grid:['B','B','B','B','B','B','_','_','B','B','B','B','B','B','B','B','B','B','B','B','B','B','B','B','B'],pieces:['XX\nXX','X\nXX','XX\nX'],ans:2},
+  {grid:['B','B','B','B','B','B','_','B','B','B','B','_','B','B','B','B','B','B','B','B','B','B','B','B','B'],pieces:['X\nX\nX','XX\nX','X\nXX'],ans:1},
+  {grid:['B','B','B','B','B','B','B','B','B','B','B','B','_','_','_','B','B','B','B','B','B','B','B','B','B'],pieces:['XXX','X\nX\nX','XX\nX'],ans:0},
+  {grid:['B','B','B','B','B','B','_','_','B','B','B','_','_','B','B','B','B','B','B','B','B','B','B','B','B'],pieces:['XX\nXX','X\nXX\nX','X\nX\nXX'],ans:0},
+  {grid:['B','B','B','B','B','B','B','_','B','B','B','B','_','B','B','B','B','_','B','B','B','B','B','B','B'],pieces:['X\nX\nX','XX\nX','X\nX'],ans:0},
+  {grid:['B','B','B','B','B','B','_','_','_','B','B','B','B','B','B','B','B','B','B','B','B','B','B','B','B'],pieces:['XXX','XX\nX','XX\nXX'],ans:0},
+  {grid:['B','B','B','B','B','B','_','B','B','B','B','_','B','B','B','B','_','B','B','B','B','B','B','B','B'],pieces:['X\nXX\nX','X\nX\nX','XX\nX'],ans:1},
+  {grid:['B','B','B','B','B','B','B','B','B','B','B','_','_','B','B','B','_','_','B','B','B','B','B','B','B'],pieces:['X\nX','XX\nXX','XX\nX'],ans:1},
+  {grid:['B','B','B','B','B','B','_','B','B','B','B','_','_','B','B','B','_','B','B','B','B','B','B','B','B'],pieces:['X\nXX\nX','X\nXX','XX\nX\nX'],ans:0},
+  {grid:['B','B','B','B','B','B','B','_','_','B','B','B','_','B','B','B','B','B','B','B','B','B','B','B','B'],pieces:['X\nXX','XX\n X','X\nX'],ans:1},
+];
+var glQ=[],glR=0,glDone=false;
+function glInit(){glQ=pickN(GL,9);glR=0;show('gl-screen');glRender();}
+function glRender(){
+  if(glR>=glQ.length){markDone('gl');launch('pi');return;}
+  glDone=false;
+  document.getElementById('gl-rnd').textContent='Round '+(glR+1)+'/9';
+  document.getElementById('gl-fb').innerHTML='';
+  document.getElementById('gl-nx').style.display='none';
+  var p=glQ[glR];
+  var g=document.getElementById('gl-grid');g.innerHTML='';
+  for(var i=0;i<p.grid.length;i++){var d=document.createElement('div');d.className='gl-cell';if(p.grid[i]==='_')d.classList.add('gap');else{d.style.background='#14181f';d.style.border='1px solid #1e2535';}g.appendChild(d);}
+  var t=document.getElementById('gl-tray');t.innerHTML='';
+  for(var i=0;i<p.pieces.length;i++){var d=document.createElement('div');d.className='gl-piece';d.textContent=p.pieces[i];(function(idx,el){el.onclick=function(){glPick(idx,el,p);};})(i,d);t.appendChild(d);}
+  timer('gl-tmr',25,function(){if(!glDone){glDone=true;document.getElementById('gl-fb').innerHTML='<span class="fb bad">&#9201; Time up!</span>';document.getElementById('gl-nx').style.display='inline-block';}});
+}
+function glPick(i,el,p){if(glDone)return;glDone=true;stopTimer();var ok=(i===p.ans);if(ok)S.gl++;var ps=document.querySelectorAll('.gl-piece');for(var k=0;k<ps.length;k++)ps[k].classList.remove('sel');el.classList.add('sel');document.getElementById('gl-fb').innerHTML='<span class="fb '+(ok?'ok':'bad')+'">'+(ok?'&#10003; Correct!':'&#10007; Wrong')+'</span>';document.getElementById('gl-nx').style.display='inline-block';}
+function glNext(){glR++;glRender();}
+
+/* ================================================================
+   PROOF IT — full multi-sentence paragraphs
+================================================================ */
+var PI=[
+  {
+    text:"The managment team has decidded to postpone the anual review untill further notice. All personnels are kindly requested to check the calender for updates and ensure their attendence is confirmed by Friday morning. The commitee will also be reviewing the departament's buget proposal and will circulate a finalized copy to all relavant stakeholders by end of the working week.",
+    errs:["managment","decidded","anual","untill","personnels","calender","attendence","commitee","departament","buget","relavant"]
+  },
+  {
+    text:"We appriciate your continued patiance during the ongoing maintenence work in the east wing of the building. The technicains have been working tirelessly to fix the defective equipement and restore normal operations as quikly as possible. Please insure that all employes avoid the area untill offical clearance is given by the safty officer on duty.",
+    errs:["appriciate","patiance","maintenence","technicains","equipement","quikly","insure","employes","untill","offical","safty"]
+  },
+  {
+    text:"The comittee recomended that all new recruits compleet the mandotory traning program before the end of the quater. Its extremly neccessary that each participant submits their assesment forms on time, as any dellay could effect their final evaluation and probationary period negatively. Recruits who fail to comply will be asked to repeet the onboarding cycle.",
+    errs:["comittee","recomended","compleet","mandotory","traning","quater","Its","extremly","neccessary","assesment","dellay","effect","repeet"]
+  },
+  {
+    text:"Existing clients will recieve a specail discount on every anniversery purchase made throught the offical company website. Please note that this ofer is only avaliable to clients who have maintaned an active acount for more than tweleve months and have complied with all relevent terms and conditions outlined in the service agrement.",
+    errs:["recieve","specail","anniversery","throught","offical","ofer","avaliable","maintaned","acount","tweleve","relevent","agrement"]
+  },
+  {
+    text:"The new polisy requiers that all personnell wear protective equipement at all times while opperating heavy machinary on the factory floor. Managment has also decided to introudce random safty audits to ensure complience with the revised health regulations that came into affect last month. Employes who violate this polisy will face immediat disciplinary action.",
+    errs:["polisy","requiers","personnell","equipement","opperating","machinary","Managment","introudce","safty","complience","affect","Employes","immediat"]
+  },
+  {
+    text:"She was absolutley certain the assesment would be conducted in a fair and transparant manner by the pannel of examinors. However, sevral candiddates raised conserns about the ambigous wording in the instrucions, which had caused considerble confucion during the written secton. The organisors promissed to revise the guidelins before the next round.",
+    errs:["absolutley","assesment","transparant","pannel","examinors","sevral","candiddates","conserns","ambigous","instrucions","considerble","confucion","secton","promissed","guidelins"]
+  },
+  {
+    text:"The companys annual performance review highlited sevral areas were imporvements are urgently needed across the organisation. Particualrly, the logisitcs departament reported signifcant delayys in dellivery times, which have had a noticeble impact on custommer satisfation and the companyies over all brand reputaton in the regional markit.",
+    errs:["companys","highlited","sevral","were","imporvements","Particualrly","logisitcs","departament","signifcant","delayys","dellivery","noticeble","custommer","satisfation","companyies","reputaton","markit"]
+  },
+  {
+    text:"Following the successfull compleetion of the pilot projct, the board has approvved a full-scale implementaion of the new custommer relationship managment system across all bussiness units. All department heads are required to nominate a deddicatted liason officcer to oversee the transistion and report progres on a fortnigtly basis to the cheif executive.",
+    errs:["successfull","compleetion","projct","approvved","implementaion","custommer","managment","bussiness","deddicatted","liason","officcer","transistion","progres","fortnigtly","cheif"]
+  },
+];
+var piQ=[],piR=0,piDone=false,piFl=[],piCur=null;
+function piInit(){piQ=pickN(PI,5);piR=0;show('pi-screen');piRender();}
+function piRender(){
+  if(piR>=piQ.length){markDone('pi');launch('nb');return;}
+  piDone=false;piFl=[];piCur=piQ[piR];
+  document.getElementById('pi-rnd').textContent='Round '+(piR+1)+'/5';
+  document.getElementById('pi-fb').innerHTML='';
+  document.getElementById('pi-nx').style.display='none';
+  document.getElementById('pi-cnt').textContent='0 flagged';
+  var box=document.getElementById('pi-para');box.innerHTML='';
+  var words=piCur.text.split(/(\s+)/);
+  for(var i=0;i<words.length;i++){
+    var w=words[i];
+    if(/^\s+$/.test(w)){box.appendChild(document.createTextNode(w));continue;}
+    var clean=w.replace(/[.,!?;:'"]/g,'');
+    var punct=w.slice(clean.length);
+    var span=document.createElement('span');
+    span.className='wd';span.textContent=clean;span.dataset.c=clean;
+    (function(s,c){s.onclick=function(){if(piDone)return;if(s.classList.contains('flag')){s.classList.remove('flag');piFl=piFl.filter(function(x){return x!==c;});}else{s.classList.add('flag');piFl.push(c);}document.getElementById('pi-cnt').textContent=piFl.length+' flagged';};})(span,clean);
+    box.appendChild(span);
+    if(punct)box.appendChild(document.createTextNode(punct));
+  }
+  timer('pi-tmr',70,function(){if(!piDone)piSubmit();},20,8);
+}
+function piSubmit(){
+  if(piDone)return;piDone=true;stopTimer();
+  var errs=piCur.errs;
+  var correct=0,wrongF=0;
+  for(var i=0;i<piFl.length;i++){if(errs.indexOf(piFl[i])>=0)correct++;else wrongF++;}
+  var missed=errs.length-correct;
+  var perfect=(correct===errs.length&&wrongF===0);
+  if(perfect)S.pi++;
+  var spans=document.querySelectorAll('#pi-para .wd');
+  for(var i=0;i<spans.length;i++){
+    var c=spans[i].dataset.c;
+    if(errs.indexOf(c)>=0)spans[i].className='wd hit';
+    else if(piFl.indexOf(c)>=0)spans[i].className='wd miss';
+    else spans[i].className='wd';
+  }
+  document.getElementById('pi-fb').innerHTML='<span class="fb '+(perfect?'ok':'bad')+'">Found '+correct+'/'+errs.length+' &middot; '+wrongF+' wrong &middot; '+missed+' missed</span>';
+  document.getElementById('pi-nx').style.display='inline-block';
+}
+function piNext(){piR++;piRender();}
+
+/* ================================================================
+   NUMBUBBLES
+================================================================ */
+var NB=[
+  {t:45,b:[{e:'15\u00d73',v:45},{e:'90\u00f72',v:45},{e:'25+20',v:45},{e:'40+4',v:44},{e:'9\u00d74',v:36},{e:'50-4',v:46}]},
+  {t:72,b:[{e:'12\u00d76',v:72},{e:'8\u00d79',v:72},{e:'144\u00f72',v:72},{e:'35+37',v:72},{e:'100-26',v:74},{e:'9\u00d78',v:72}]},
+  {t:36,b:[{e:'12\u00d73',v:36},{e:'72\u00f72',v:36},{e:'17\u00d72',v:34},{e:'108\u00f73',v:36},{e:'40-3',v:37},{e:'9\u00d74',v:36}]},
+  {t:64,b:[{e:'8\u00d78',v:64},{e:'128\u00f72',v:64},{e:'30\u00d72',v:60},{e:'100-36',v:64},{e:'16\u00d73',v:48},{e:'4\u00d716',v:64}]},
+  {t:120,b:[{e:'12\u00d710',v:120},{e:'60\u00d72',v:120},{e:'11\u00d711',v:121},{e:'240\u00f72',v:120},{e:'100+25',v:125},{e:'15\u00d78',v:120}]},
+  {t:25,b:[{e:'100\u00f74',v:25},{e:'5\u00d75',v:25},{e:'75\u00f73',v:25},{e:'40-14',v:26},{e:'13\u00d72',v:26},{e:'5\u00b2',v:25}]},
+  {t:80,b:[{e:'16\u00d75',v:80},{e:'240\u00f73',v:80},{e:'39\u00d72',v:78},{e:'100-20',v:80},{e:'10\u00d78',v:80},{e:'100-18',v:82}]},
+  {t:99,b:[{e:'11\u00d79',v:99},{e:'198\u00f72',v:99},{e:'32\u00d73',v:96},{e:'50+49',v:99},{e:'100-2',v:98},{e:'9\u00d711',v:99}]},
+  {t:48,b:[{e:'12\u00d74',v:48},{e:'96\u00f72',v:48},{e:'15\u00d73',v:45},{e:'60-12',v:48},{e:'60-13',v:47},{e:'6\u00d78',v:48}]},
+  {t:56,b:[{e:'8\u00d77',v:56},{e:'112\u00f72',v:56},{e:'28\u00d72',v:56},{e:'60-3',v:57},{e:'50+7',v:57},{e:'7\u00d78',v:56}]},
+  {t:81,b:[{e:'9\u00d79',v:81},{e:'27\u00d73',v:81},{e:'162\u00f72',v:81},{e:'80+2',v:82},{e:'90-8',v:82},{e:'81\u00f71',v:81}]},
+  {t:30,b:[{e:'6\u00d75',v:30},{e:'10\u00d73',v:30},{e:'90\u00f73',v:30},{e:'31-2',v:29},{e:'25+6',v:31},{e:'15\u00d72',v:30}]},
+];
+var NB_COLS=[{bg:'rgba(79,195,247,.14)',b:'#4fc3f7'},{bg:'rgba(86,217,138,.14)',b:'#56d98a'},{bg:'rgba(245,197,66,.14)',b:'#f5c542'},{bg:'rgba(255,92,122,.14)',b:'#ff5c7a'},{bg:'rgba(183,148,244,.14)',b:'#b794f4'},{bg:'rgba(255,160,64,.14)',b:'#ffa040'}];
+var nbQ=[],nbR=0,nbDone=false,nbPop=[];
+function nbInit(){nbQ=pickN(NB,10);nbR=0;show('nb-screen');nbRender();}
+function nbRender(){
+  if(nbR>=nbQ.length){markDone('nb');launch('sc');return;}
+  nbDone=false;nbPop=[];
+  var r=nbQ[nbR];
+  document.getElementById('nb-rnd').textContent='Round '+(nbR+1)+'/10';
+  document.getElementById('nb-tgt').textContent=r.t;
+  document.getElementById('nb-fb').innerHTML='';
+  document.getElementById('nb-nx').style.display='none';
+  var area=document.getElementById('nb-area');area.innerHTML='';
+  for(var i=0;i<r.b.length;i++){
+    var bub=r.b[i],c=NB_COLS[i%NB_COLS.length];
+    var d=document.createElement('div');
+    d.className='nb-bub';d.style.background=c.bg;d.style.borderColor=c.b;d.style.color=c.b;
+    d.textContent=bub.e;
+    (function(el,bubble,idx){el.onclick=function(){nbHit(el,bubble,r,idx);};})(d,bub,i);
+    area.appendChild(d);
+  }
+  timer('nb-tmr',18,function(){if(!nbDone){nbDone=true;document.getElementById('nb-fb').innerHTML='<span class="fb bad">&#9201; Time up!</span>';document.getElementById('nb-nx').style.display='inline-block';}});
+}
+function nbHit(el,bub,r,idx){
+  if(nbDone||nbPop.indexOf(idx)>=0)return;
+  nbPop.push(idx);
+  if(bub.v===r.t)el.classList.add('glow');
+  else{el.style.opacity='.2';el.style.pointerEvents='none';}
+  var corrects=[];for(var i=0;i<r.b.length;i++){if(r.b[i].v===r.t)corrects.push(i);}
+  var allHit=true;for(var i=0;i<corrects.length;i++){if(nbPop.indexOf(corrects[i])<0){allHit=false;break;}}
+  var anyWrong=false;for(var i=0;i<nbPop.length;i++){if(r.b[nbPop[i]].v!==r.t){anyWrong=true;break;}}
+  if(allHit&&!anyWrong){stopTimer();nbDone=true;S.nb++;document.getElementById('nb-fb').innerHTML='<span class="fb ok">&#10003; All correct!</span>';document.getElementById('nb-nx').style.display='inline-block';}
+}
+function nbNext(){nbR++;nbRender();}
+
+/* ================================================================
+   SHORT CUTS
+   ─ Blue marble moves to star.
+   ─ Red marbles sit permanently on nodes = cannot land there.
+   ─ Find alternate path around them.
+================================================================ */
+var SC_LVL=[
+  // Lv1 — red blocks direct route
+  {nodes:[{id:0,x:.08,y:.5,t:'blue'},{id:1,x:.35,y:.5,t:'red'},{id:2,x:.35,y:.2,t:'dark'},{id:3,x:.35,y:.8,t:'dark'},{id:4,x:.65,y:.5,t:'dark'},{id:5,x:.88,y:.5,t:'star'}],
+   edges:[{a:0,b:1,c:2},{a:0,b:2,c:6},{a:0,b:3,c:4},{a:1,b:4,c:3},{a:2,b:4,c:4},{a:3,b:4,c:4},{a:4,b:5,c:3}],ok:18,good:14,great:10},
+  // Lv2
+  {nodes:[{id:0,x:.07,y:.5,t:'blue'},{id:1,x:.28,y:.3,t:'red'},{id:2,x:.28,y:.7,t:'dark'},{id:3,x:.5,y:.5,t:'red'},{id:4,x:.5,y:.2,t:'dark'},{id:5,x:.5,y:.8,t:'dark'},{id:6,x:.72,y:.5,t:'dark'},{id:7,x:.9,y:.5,t:'star'}],
+   edges:[{a:0,b:1,c:2},{a:0,b:2,c:4},{a:1,b:3,c:4},{a:2,b:5,c:3},{a:0,b:4,c:8},{a:4,b:6,c:4},{a:5,b:6,c:4},{a:3,b:6,c:3},{a:6,b:7,c:3}],ok:24,good:18,great:13},
+  // Lv3
+  {nodes:[{id:0,x:.06,y:.5,t:'blue'},{id:1,x:.25,y:.25,t:'dark'},{id:2,x:.25,y:.75,t:'red'},{id:3,x:.45,y:.5,t:'dark'},{id:4,x:.62,y:.2,t:'red'},{id:5,x:.62,y:.8,t:'dark'},{id:6,x:.8,y:.5,t:'dark'},{id:7,x:.93,y:.5,t:'star'}],
+   edges:[{a:0,b:1,c:2},{a:0,b:2,c:4},{a:1,b:3,c:4},{a:2,b:3,c:2},{a:3,b:4,c:4},{a:3,b:5,c:4},{a:4,b:6,c:4},{a:5,b:6,c:4},{a:6,b:7,c:4}],ok:26,good:20,great:14},
+  // Lv4 — two reds on midpoints
+  {nodes:[{id:0,x:.06,y:.5,t:'blue'},{id:1,x:.22,y:.25,t:'dark'},{id:2,x:.22,y:.75,t:'dark'},{id:3,x:.4,y:.5,t:'red'},{id:4,x:.55,y:.2,t:'dark'},{id:5,x:.55,y:.8,t:'red'},{id:6,x:.72,y:.5,t:'dark'},{id:7,x:.88,y:.5,t:'star'}],
+   edges:[{a:0,b:1,c:2},{a:0,b:2,c:4},{a:1,b:3,c:4},{a:2,b:3,c:2},{a:1,b:4,c:6},{a:3,b:4,c:4},{a:3,b:5,c:4},{a:4,b:6,c:4},{a:5,b:6,c:4},{a:2,b:5,c:3},{a:6,b:7,c:4}],ok:28,good:20,great:14},
+  // Lv5 — red on cheapest fork
+  {nodes:[{id:0,x:.07,y:.5,t:'blue'},{id:1,x:.27,y:.5,t:'red'},{id:2,x:.27,y:.2,t:'dark'},{id:3,x:.27,y:.8,t:'dark'},{id:4,x:.5,y:.35,t:'dark'},{id:5,x:.5,y:.65,t:'dark'},{id:6,x:.7,y:.5,t:'red'},{id:7,x:.88,y:.3,t:'dark'},{id:8,x:.88,y:.7,t:'dark'},{id:9,x:.96,y:.5,t:'star'}],
+   edges:[{a:0,b:1,c:2},{a:0,b:2,c:5},{a:0,b:3,c:5},{a:1,b:4,c:3},{a:2,b:4,c:3},{a:3,b:5,c:3},{a:4,b:6,c:3},{a:5,b:6,c:3},{a:4,b:7,c:5},{a:5,b:8,c:5},{a:6,b:9,c:3},{a:7,b:9,c:4},{a:8,b:9,c:4}],ok:30,good:22,great:16},
+  // Lv6
+  {nodes:[{id:0,x:.05,y:.5,t:'blue'},{id:1,x:.2,y:.2,t:'red'},{id:2,x:.2,y:.5,t:'dark'},{id:3,x:.2,y:.8,t:'dark'},{id:4,x:.4,y:.35,t:'dark'},{id:5,x:.4,y:.65,t:'red'},{id:6,x:.6,y:.2,t:'dark'},{id:7,x:.6,y:.5,t:'dark'},{id:8,x:.6,y:.8,t:'red'},{id:9,x:.8,y:.5,t:'dark'},{id:10,x:.95,y:.5,t:'star'}],
+   edges:[{a:0,b:1,c:2},{a:0,b:2,c:2},{a:0,b:3,c:4},{a:1,b:4,c:3},{a:2,b:4,c:4},{a:3,b:5,c:2},{a:4,b:6,c:4},{a:4,b:7,c:4},{a:5,b:7,c:4},{a:5,b:8,c:3},{a:6,b:9,c:4},{a:7,b:9,c:4},{a:8,b:9,c:4},{a:9,b:10,c:4}],ok:32,good:24,great:18},
+  // Lv7 — hardest (matches screenshot level 7)
+  {nodes:[{id:0,x:.04,y:.5,t:'blue'},{id:1,x:.18,y:.2,t:'red'},{id:2,x:.18,y:.5,t:'dark'},{id:3,x:.18,y:.8,t:'red'},{id:4,x:.36,y:.35,t:'dark'},{id:5,x:.36,y:.65,t:'dark'},{id:6,x:.54,y:.2,t:'dark'},{id:7,x:.54,y:.5,t:'red'},{id:8,x:.54,y:.8,t:'dark'},{id:9,x:.72,y:.35,t:'dark'},{id:10,x:.72,y:.65,t:'dark'},{id:11,x:.9,y:.5,t:'star'}],
+   edges:[{a:0,b:1,c:2},{a:0,b:2,c:2},{a:0,b:3,c:4},{a:1,b:4,c:3},{a:2,b:4,c:4},{a:2,b:5,c:4},{a:3,b:5,c:2},{a:4,b:6,c:4},{a:4,b:7,c:4},{a:5,b:7,c:4},{a:5,b:8,c:3},{a:6,b:9,c:4},{a:7,b:9,c:4},{a:7,b:10,c:4},{a:8,b:10,c:4},{a:9,b:11,c:4},{a:10,b:11,c:4}],ok:36,good:28,great:20},
+];
+var scR=0,scLv=null,scCur=0,scPath=[],scCost=0,scDone=false;
+function scInit(){scR=0;show('sc-screen');scRender();}
+function scRender(){
+  if(scR>=SC_LVL.length){markDone('sc');launch('re');return;}
+  scLv=SC_LVL[scR];scDone=false;scPath=[];scCost=0;
+  scCur=0;for(var i=0;i<scLv.nodes.length;i++){if(scLv.nodes[i].t==='blue'){scCur=i;break;}}
+  document.getElementById('sc-rnd').textContent='Round '+(scR+1)+'/7';
+  document.getElementById('sc-dist').textContent='0';
+  document.getElementById('sc-ok').textContent=scLv.ok;
+  document.getElementById('sc-good').textContent=scLv.good;
+  document.getElementById('sc-great').textContent=scLv.great;
+  document.getElementById('sc-res').textContent='';
+  document.getElementById('sc-nx').style.display='none';
+  scDraw();
+  timer('sc-tmr',90,function(){if(!scDone){scDone=true;document.getElementById('sc-res').innerHTML='<span style="color:var(--r)">Time up!</span>';document.getElementById('sc-nx').style.display='inline-block';}},30,10);
+}
+function scDraw(){
+  var area=document.getElementById('sc-area');
+  var svg=document.getElementById('sc-svg');
+  var nl=document.getElementById('sc-nl');
+  svg.innerHTML='';nl.innerHTML='';
+  var W=area.clientWidth||580;
+  var H=Math.max(300,Math.round(W*.55));
+  svg.setAttribute('height',H);area.style.height=H+'px';
+  function nx(n){return n.x*(W-80)+40;}
+  function ny(n){return n.y*(H-60)+30;}
+  function inPath(a,b){for(var i=1;i<scPath.length;i++){if((scPath[i-1]===a&&scPath[i]===b)||(scPath[i-1]===b&&scPath[i]===a))return true;}return false;}
+  // Edges
+  for(var ei=0;ei<scLv.edges.length;ei++){
+    var e=scLv.edges[ei];
+    var n1=scLv.nodes[e.a],n2=scLv.nodes[e.b];
+    var x1=nx(n1),y1=ny(n1),x2=nx(n2),y2=ny(n2);
+    var mx=(x1+x2)/2,my=(y1+y2)/2;
+    var act=inPath(e.a,e.b);
+    var road=document.createElementNS('http://www.w3.org/2000/svg','line');
+    road.setAttribute('x1',x1);road.setAttribute('y1',y1);road.setAttribute('x2',x2);road.setAttribute('y2',y2);
+    road.setAttribute('stroke',act?'#1565c0':'#2a2a2a');road.setAttribute('stroke-width',act?7:5);
+    svg.appendChild(road);
+    var dsh=document.createElementNS('http://www.w3.org/2000/svg','line');
+    dsh.setAttribute('x1',x1);dsh.setAttribute('y1',y1);dsh.setAttribute('x2',x2);dsh.setAttribute('y2',y2);
+    dsh.setAttribute('stroke',act?'#90caf9':'#777');dsh.setAttribute('stroke-width','2');dsh.setAttribute('stroke-dasharray','8,5');
+    svg.appendChild(dsh);
+    var bg=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    bg.setAttribute('x',mx-13);bg.setAttribute('y',my-11);bg.setAttribute('width','26');bg.setAttribute('height','18');bg.setAttribute('rx','4');bg.setAttribute('fill','#1a1a1a');
+    svg.appendChild(bg);
+    var txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x',mx);txt.setAttribute('y',my+4);txt.setAttribute('text-anchor','middle');
+    txt.setAttribute('fill','#fff');txt.setAttribute('font-size','12');txt.setAttribute('font-weight','700');txt.setAttribute('font-family','Nunito,sans-serif');
+    txt.textContent=e.c;svg.appendChild(txt);
+  }
+  // Nodes
+  for(var ni=0;ni<scLv.nodes.length;ni++){
+    var node=scLv.nodes[ni];
+    var x=nx(node),y=ny(node);
+    var isCur=(ni===scCur);
+    var isVis=(scPath.indexOf(ni)>=0);
+    var el=document.createElement('div');
+    el.className='sc-node';
+    if(isCur){el.classList.add('blue');el.classList.add('lit');}
+    else if(node.t==='blue'){el.classList.add('blue');el.style.opacity='.45';}
+    else if(node.t==='red'){el.classList.add('red');}
+    else if(node.t==='star'){el.classList.add('star');el.textContent='\u2B50';}
+    else{el.classList.add('dark');}
+    if(isVis&&!isCur&&node.t!=='star')el.style.opacity='.5';
+    el.style.left=x+'px';el.style.top=y+'px';
+    if(node.t!=='red'&&node.t!=='blue'&&!isCur){
+      (function(idx){el.onclick=function(){scMove(idx);};})(ni);
+    }
+    nl.appendChild(el);
+  }
+}
+function scMove(toIdx){
+  if(scDone)return;
+  var lv=scLv;
+  if(lv.nodes[toIdx].t==='red'){document.getElementById('sc-res').innerHTML='<span style="color:var(--r)">&#128721; Blocked! Red marble occupies that node.</span>';return;}
+  var edge=null;
+  for(var i=0;i<lv.edges.length;i++){var e=lv.edges[i];if((e.a===scCur&&e.b===toIdx)||(e.b===scCur&&e.a===toIdx)){edge=e;break;}}
+  if(!edge)return;
+  document.getElementById('sc-res').textContent='';
+  scPath.push(scCur);scCost+=edge.c;scCur=toIdx;
+  document.getElementById('sc-dist').textContent=scCost;
+  if(lv.nodes[toIdx].t==='star'){
+    stopTimer();scDone=true;
+    var rating=scCost<=lv.great?'\u2B50\u2B50\u2B50 GREAT!':scCost<=lv.good?'\u2B50\u2B50 GOOD':'\u2B50 OK';
+    if(scCost<=lv.good)S.sc++;
+    document.getElementById('sc-res').innerHTML='<span style="color:var(--g)">'+rating+' &mdash; Distance: '+scCost+'</span>';
+    document.getElementById('sc-nx').style.display='inline-block';
+  }
+  scDraw();
+}
+function scUndo(){if(scDone||scPath.length===0)return;var prev=scPath.pop();for(var i=0;i<scLv.edges.length;i++){var e=scLv.edges[i];if((e.a===prev&&e.b===scCur)||(e.b===prev&&e.a===scCur)){scCost-=e.c;break;}}scCur=prev;document.getElementById('sc-dist').textContent=scCost;scDraw();}
+function scReset(){if(!scDone)scRender();}
+function scSkip(){if(!scDone){scDone=true;stopTimer();scR++;setTimeout(scRender,200);}}
+function scNext(){scR++;scRender();}
+window.addEventListener('resize',function(){if(document.getElementById('sc-screen').classList.contains('active'))scDraw();});
+
+/* ================================================================
+   RESEMBLE
+================================================================ */
+var RE=[
+  {t:[1,0,0,1,0,1,1,0,0,1,1,0,1,0,0,1],ch:[[1,0,0,1,0,1,1,0,0,1,1,0,1,0,0,1],[1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1],[1,0,1,0,0,1,0,1,1,0,1,0,0,1,0,1]],ans:0},
+  {t:[1,1,1,1,1,0,0,1,1,0,0,1,1,1,1,1],ch:[[0,1,1,0,1,0,0,1,1,0,0,1,0,1,1,0],[1,1,1,1,1,0,0,1,1,0,0,1,1,1,1,1],[1,1,1,1,0,1,1,0,0,1,1,0,1,1,1,1]],ans:1},
+  {t:[1,0,1,0,0,1,0,1,1,0,1,0,0,1,0,1],ch:[[0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0],[1,1,0,0,1,1,0,0,0,0,1,1,0,0,1,1],[1,0,1,0,0,1,0,1,1,0,1,0,0,1,0,1]],ans:2},
+  {t:[1,1,0,0,1,1,0,0,0,0,1,1,0,0,1,1],ch:[[1,1,0,0,1,1,0,0,0,0,1,1,0,0,1,1],[0,0,1,1,0,0,1,1,1,1,0,0,1,1,0,0],[1,0,0,1,1,0,0,1,1,0,0,1,1,0,0,1]],ans:0},
+  {t:[0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0],ch:[[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],[0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0],[1,1,0,0,1,1,0,0,0,0,1,1,0,0,1,1]],ans:1},
+  {t:[1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0],ch:[[0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],[1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0]],ans:2},
+  {t:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],ch:[[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],[0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0],[1,1,0,0,1,1,0,0,0,0,1,1,0,0,1,1]],ans:0},
+  {t:[1,1,0,0,1,0,0,0,1,0,0,0,1,1,0,0],ch:[[0,0,1,1,0,0,0,1,0,0,0,1,0,0,1,1],[1,1,0,0,1,0,0,0,1,0,0,0,1,1,0,0],[1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1]],ans:1},
+  {t:[0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,0],ch:[[1,1,1,1,1,0,0,1,1,0,0,1,1,1,1,1],[0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,0],[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]],ans:1},
+  {t:[1,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0],ch:[[1,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0],[0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,0],[1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0]],ans:0},
+  {t:[1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0],ch:[[0,0,0,0,0,0,0,1,0,0,0,1,0,1,1,1],[1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0],[0,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0]],ans:1},
+];
+var reQ=[],reR=0,reDone=false;
+function reInit(){reQ=pickN(RE,9);reR=0;show('re-screen');reRender();}
+function reRender(){
+  if(reR>=reQ.length){markDone('re');launch('tu');return;}
+  reDone=false;
+  document.getElementById('re-rnd').textContent='Round '+(reR+1)+'/9';
+  document.getElementById('re-fb').innerHTML='';
+  document.getElementById('re-nx').style.display='none';
+  var p=reQ[reR];
+  var tg=document.getElementById('re-tgt');tg.innerHTML='';
+  for(var i=0;i<p.t.length;i++){var d=document.createElement('div');d.className='pc '+(p.t[i]?'on':'off');d.style.width='30px';d.style.height='30px';tg.appendChild(d);}
+  var ch=document.getElementById('re-choices');ch.innerHTML='';
+  for(var i=0;i<p.ch.length;i++){
+    var wrap=document.createElement('div');wrap.className='ch-wrap';
+    var g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(4,22px);gap:2px;';
+    for(var j=0;j<p.ch[i].length;j++){var cell=document.createElement('div');cell.style.cssText='width:22px;height:22px;border-radius:4px;border:2px solid #1e2535;background:'+(p.ch[i][j]?'#b794f4':'#14181f')+';';g.appendChild(cell);}
+    wrap.appendChild(g);
+    (function(idx,el){el.onclick=function(){rePick(idx,el,p);};})(i,wrap);
+    ch.appendChild(wrap);
+  }
+  timer('re-tmr',28,function(){if(!reDone){reDone=true;document.getElementById('re-fb').innerHTML='<span class="fb bad">&#9201; Time up!</span>';document.getElementById('re-nx').style.display='inline-block';}});
+}
+function rePick(i,el,p){if(reDone)return;reDone=true;stopTimer();var ps=document.querySelectorAll('.ch-wrap');for(var k=0;k<ps.length;k++)ps[k].classList.remove('sel');el.classList.add('sel');var ok=(i===p.ans);if(ok)S.re++;document.getElementById('re-fb').innerHTML='<span class="fb '+(ok?'ok':'bad')+'">'+(ok?'&#10003; Correct!':'&#10007; Wrong')+'</span>';document.getElementById('re-nx').style.display='inline-block';}
+function reNext(){reR++;reRender();}
+
+/* ================================================================
+   TALLY UP — 35 rounds, real purple split layout
+================================================================ */
+var SH=[{t:'pentagon',v:1,w:74,h:70},{t:'oval',v:2,w:84,h:54},{t:'circle',v:4,w:74,h:74}];
+var POS=[
+  [{x:14,y:20},{x:52,y:14}],
+  [{x:10,y:16},{x:50,y:12},{x:28,y:54}],
+  [{x:8,y:12},{x:52,y:10},{x:22,y:52},{x:56,y:50}],
+  [{x:8,y:10},{x:48,y:8},{x:20,y:50},{x:56,y:46},{x:34,y:26}]
+];
+var tuR=0,tuDone=false,tuAns_='',tuLV=0,tuRV=0;
+function tuInit(){tuR=0;show('tu-screen');tuRender();}
+function tuRender(){
+  if(tuR>=35){markDone('tu');showScore();return;}
+  tuDone=false;
+  document.getElementById('tu-rnd').textContent='Round '+(tuR+1)+'/35';
+  document.getElementById('tu-rnum').textContent=(tuR+1);
+  document.getElementById('tu-fb').textContent='';
+  function genToks(n){var out=[];for(var i=0;i<n;i++){var sh=SH[Math.floor(Math.random()*SH.length)];out.push({t:sh.t,v:sh.v,w:sh.w,h:sh.h,x2:Math.random()<.3});}return out;}
+  function sumToks(arr){var s=0;for(var i=0;i<arr.length;i++)s+=arr[i].v*(arr[i].x2?2:1);return s;}
+  var lt=genToks(Math.floor(Math.random()*4)+1);
+  var rt=genToks(Math.floor(Math.random()*4)+1);
+  tuLV=sumToks(lt);tuRV=sumToks(rt);
+  tuAns_=tuLV>tuRV?'left':tuLV<tuRV?'right':'equal';
+  renderHalf('tu-L',lt,false);
+  renderHalf('tu-R',rt,true);
+  timer('tu-tmr',4,function(){if(!tuDone){tuDone=true;document.getElementById('tu-fb').textContent='Too slow! L:'+tuLV+' R:'+tuRV;document.getElementById('tu-fb').style.color='#f5c542';setTimeout(function(){tuR++;tuRender();},900);}},3,2);
+}
+function renderHalf(id,toks,isRed){
+  var panel=document.getElementById(id);panel.innerHTML='';
+  var W=panel.clientWidth||280,H=panel.clientHeight||280;
+  var posSet=POS[Math.min(toks.length-1,POS.length-1)];
+  var hasX2=false;for(var i=0;i<toks.length;i++){if(toks[i].x2)hasX2=true;}
+  for(var i=0;i<toks.length;i++){
+    var tok=toks[i],pos=posSet[i%posSet.length];
+    var lx=(pos.x/100)*(W-tok.w-8);
+    var ly=(pos.y/100)*(H-tok.h-18);
+    var wrap=document.createElement('div');wrap.className='tu-tok-w';wrap.style.left=Math.max(0,lx)+'px';wrap.style.top=Math.max(0,ly)+'px';
+    var inner=document.createElement('div');
+    inner.className='tu-tok '+tok.t+(isRed?' rt':' wt')+(tok.x2?' x2t':'');
+    inner.style.width=tok.w+'px';inner.style.height=tok.h+'px';
+    inner.textContent=tok.v;
+    if(tok.x2){var b=document.createElement('div');b.className='tu-x2b';b.textContent='x2';inner.appendChild(b);}
+    wrap.appendChild(inner);panel.appendChild(wrap);
+  }
+  if(hasX2){var info=document.createElement('div');info.className='tu-x2info';info.textContent='x2';panel.appendChild(info);}
+}
+function tuAns(choice){if(tuDone)return;tuDone=true;stopTimer();var ok=(choice===tuAns_);if(ok)S.tu++;document.getElementById('tu-stars').textContent=S.tu;var fb=document.getElementById('tu-fb');fb.style.color=ok?'#56d98a':'#ff5c7a';fb.textContent=ok?'Correct! L:'+tuLV+' R:'+tuRV:'Wrong! '+tuAns_.toUpperCase()+' was higher (L:'+tuLV+' R:'+tuRV+')';setTimeout(function(){tuR++;tuRender();},700);}
+
+/* SCORE */
+function showScore(){
+  show('score-screen');
+  var games=[{k:'gl',n:'Grid Lock',i:'&#128311;',c:'#4fc3f7'},{k:'pi',n:'Proof It',i:'&#128221;',c:'#56d98a'},{k:'nb',n:'Numbubbles',i:'&#128290;',c:'#f5c542'},{k:'sc',n:'Short Cuts',i:'&#127919;',c:'#ff5c7a'},{k:'re',n:'Resemble',i:'&#128302;',c:'#b794f4'},{k:'tu',n:'Tally Up',i:'&#9878;',c:'#ffa040'}];
+  var grid=document.getElementById('sc-cards');grid.innerHTML='';
+  for(var i=0;i<games.length;i++){var g=games[i],s=S[g.k],m=MAX[g.k],pct=Math.round(s/m*100),col=pct>=70?'#56d98a':pct>=40?'#f5c542':'#ff5c7a';var card=document.createElement('div');card.className='sc-card';card.innerHTML='<div class="sc-card-ico">'+g.i+'</div><div class="sc-card-num" style="color:'+col+'">'+s+'/'+m+'</div><div class="sc-card-lbl">'+g.n+'</div>';grid.appendChild(card);}
+}
+function restart(){var ks=['gl','pi','nb','sc','re','tu'];for(var i=0;i<ks.length;i++){S[ks[i]]=0;var el=document.getElementById('st-'+ks[i]);if(el){el.textContent='\u25CB';el.style.color='';}}show('hub');}
+</script>
+</body>
+</html>
